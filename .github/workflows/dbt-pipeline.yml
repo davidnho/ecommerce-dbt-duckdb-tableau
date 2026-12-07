@@ -1,0 +1,51 @@
+name: E-commerce dbt DuckDB Pipeline
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Generate source data
+        run: python scripts/generate_data.py
+      - name: Validate dbt profile
+        run: dbt debug --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Load Bronze seeds
+        run: dbt seed --full-refresh --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Capture customer SCD Type 2 snapshot
+        run: dbt snapshot --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Build Silver and Gold models
+        run: dbt run --full-refresh --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Run data quality tests
+        run: dbt test --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Generate dbt docs
+        run: dbt docs generate --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+      - name: Upload DuckDB and dbt artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecommerce-dbt-run-${{ github.run_number }}
+          path: |
+            warehouse/ecommerce.duckdb
+            dbt_ecommerce/target/manifest.json
+            dbt_ecommerce/target/catalog.json
+            dbt_ecommerce/logs/
+          if-no-files-found: warn
+          retention-days: 14
