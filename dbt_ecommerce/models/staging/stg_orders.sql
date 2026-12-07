@@ -1,0 +1,1 @@
+select cast(order_id as integer) order_id, cast(customer_id as integer) customer_id, cast(order_date as date) order_date, trim(channel) channel, lower(trim(status)) status, cast(updated_at as timestamp) updated_at from {{ ref('raw_orders') }}
