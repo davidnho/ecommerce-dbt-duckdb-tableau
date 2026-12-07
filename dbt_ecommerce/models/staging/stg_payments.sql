@@ -1,0 +1,1 @@
+select cast(payment_id as integer) payment_id, cast(order_id as integer) order_id, cast(payment_date as date) payment_date, trim(payment_method) payment_method, cast(amount as decimal(12,2)) amount, lower(trim(payment_status)) payment_status from {{ ref('raw_payments') }}
