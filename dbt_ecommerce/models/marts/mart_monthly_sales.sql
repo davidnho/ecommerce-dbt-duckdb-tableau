@@ -1,0 +1,1 @@
+select date_trunc('month', order_date)::date as sales_month, channel, sum(sales_amount) as revenue, sum(cost_amount) as cost, sum(profit_amount) as profit, sum(quantity) as units_sold, count(distinct order_id) as orders from {{ ref('fct_sales') }} group by 1, 2
