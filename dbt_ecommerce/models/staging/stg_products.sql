@@ -1,0 +1,1 @@
+select cast(product_id as integer) product_id, trim(product_name) product_name, trim(category) category, trim(subcategory) subcategory, cast(unit_price as decimal(12,2)) unit_price, cast(unit_cost as decimal(12,2)) unit_cost, cast(is_active as boolean) is_active from {{ ref('raw_products') }}
