@@ -1,0 +1,1 @@
+-- Bronze seeds are standardized into typed Silver views.
