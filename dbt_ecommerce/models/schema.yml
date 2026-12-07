@@ -1,0 +1,32 @@
+version: 2
+models:
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+  - name: stg_products
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+  - name: stg_order_items
+    columns:
+      - name: order_item_id
+        tests: [not_null, unique]
+  - name: dim_products
+    columns:
+      - name: product_id
+        tests: [not_null, unique]
+  - name: fct_sales
+    columns:
+      - name: order_item_id
+        tests: [not_null, unique]
+      - name: sales_amount
+        tests: [not_null]
+  - name: mart_monthly_sales
+    columns:
+      - name: sales_month
+        tests: [not_null]
