@@ -1,4 +1,5 @@
 version: 2
+
 models:
   - name: stg_customers
     columns:
@@ -12,21 +13,85 @@ models:
     columns:
       - name: order_id
         tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
   - name: stg_order_items
     columns:
       - name: order_item_id
         tests: [not_null, unique]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_products')
+              field: product_id
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        tests: [not_null, unique]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id
+  - name: dim_customers
+    columns:
+      - name: customer_version_key
+        tests: [not_null, unique]
+      - name: customer_id
+        tests: [not_null]
+      - name: valid_from
+        tests: [not_null]
   - name: dim_products
     columns:
       - name: product_id
+        tests: [not_null, unique]
+  - name: dim_dates
+    columns:
+      - name: date_key
         tests: [not_null, unique]
   - name: fct_sales
     columns:
       - name: order_item_id
         tests: [not_null, unique]
+      - name: customer_version_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_version_key
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_products')
+              field: product_id
+      - name: order_date
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_key
       - name: sales_amount
+        tests: [not_null]
+      - name: cost_amount
+        tests: [not_null]
+      - name: profit_amount
         tests: [not_null]
   - name: mart_monthly_sales
     columns:
       - name: sales_month
+        tests: [not_null]
+      - name: channel
         tests: [not_null]
