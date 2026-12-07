@@ -1,3 +1,4 @@
+import argparse
 import csv
 import random
 from datetime import date, timedelta
@@ -21,7 +22,7 @@ def main():
     regions = ['NCR', 'Central Luzon', 'CALABARZON', 'Central Visayas', 'Davao']
     customers = []
     for i in range(1, 251):
-        created = date(2024, 1, 1) + timedelta(days=RNG.randint(0, 650))
+        created = date(2024, 1, 1) + timedelta(days=RNG.randint(0, 364))
         customers.append({'customer_id': i, 'first_name': f'Customer{i:03}', 'last_name': f'Family{i:03}',
                           'email': f'customer{i:03}@example.test',
                           'city': RNG.choice(['Manila', 'Quezon City', 'San Fernando', 'Cebu City', 'Davao City']),
@@ -62,6 +63,24 @@ def main():
     for name, rows in [('raw_customers', customers), ('raw_products', products), ('raw_orders', orders),
                        ('raw_order_items', items), ('raw_payments', payments)]:
         write_csv(name, rows)
+
+    parser = argparse.ArgumentParser(description='Generate deterministic e-commerce source data.')
+    parser.add_argument('--simulate-customer-changes', action='store_true', help='Apply effective-dated changes to 10 customers for SCD Type 2 testing.')
+    args = parser.parse_args()
+    if args.simulate_customer_changes:
+        path = OUT / 'raw_customers.csv'
+        with path.open('r', newline='', encoding='utf-8') as handle:
+            rows = list(csv.DictReader(handle))
+        for row in rows[:10]:
+            row['city'] = 'Quezon City' if row['city'] != 'Quezon City' else 'Manila'
+            row['region'] = 'NCR'
+            row['segment'] = 'Corporate' if row['segment'] != 'Corporate' else 'Small Business'
+            row['updated_at'] = '2026-01-01 00:00:00'
+        with path.open('w', newline='', encoding='utf-8') as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        print('Applied effective-dated changes to 10 customers for SCD Type 2 validation.')
 
 
 if __name__ == '__main__':
