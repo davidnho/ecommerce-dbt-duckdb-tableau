@@ -1,0 +1,1 @@
+select cast(order_item_id as integer) order_item_id, cast(order_id as integer) order_id, cast(product_id as integer) product_id, cast(quantity as integer) quantity, cast(discount_pct as decimal(5,4)) discount_pct, cast(unit_price as decimal(12,2)) unit_price, cast(line_total as decimal(12,2)) line_total from {{ ref('raw_order_items') }}
