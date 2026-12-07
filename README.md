@@ -13,6 +13,14 @@ Python generator → Bronze CSV/dbt seeds → Silver staging + customer SCD Type
 - `dim_dates`: calendar dimension
 - `mart_monthly_sales`: monthly revenue, cost, profit and order metrics
 
+## Data quality and reconciliation
+
+The project validates staging-to-dimension relationships, fact-to-dimension keys, SCD Type 2 current records and non-overlapping validity ranges. Singular SQL tests reconcile line-level sales calculations, completed-order payment amounts and monthly aggregates back to the sales fact table. The CI data generator deliberately changes 10 customers so the snapshot test verifies historical versions rather than only testing an unchanged snapshot.
+
+## Tableau exports
+
+After the Gold models and dbt tests pass, `scripts/export_gold.py` exports `dim_customers`, `dim_products`, `dim_dates`, `fct_sales` and `mart_monthly_sales` to `exports/tableau/`. GitHub Actions uploads these CSVs with the DuckDB database and dbt artifacts. The export script discovers the actual dbt schema from DuckDB metadata, so it does not depend on a hard-coded schema name.
+
 ## Local setup (Windows)
 
 ```powershell
