@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+warehouse/*
+!warehouse/.gitkeep
+dbt_ecommerce/target/
+dbt_ecommerce/logs/
+dbt_ecommerce/dbt_packages/
+.env
