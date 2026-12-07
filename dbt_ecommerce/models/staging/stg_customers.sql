@@ -1,0 +1,1 @@
+select cast(customer_id as integer) customer_id, trim(first_name) first_name, trim(last_name) last_name, lower(trim(email)) email, trim(city) city, trim(region) region, trim(segment) segment, cast(created_at as timestamp) created_at, cast(updated_at as timestamp) updated_at from {{ ref('raw_customers') }}
