@@ -47,7 +47,9 @@ jobs:
         run: dbt test --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
       - name: Generate dbt docs
         run: dbt docs generate --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
-      - name: Upload DuckDB and dbt artifacts
+      - name: Export validated Gold tables for Tableau
+        run: python scripts/export_gold.py
+      - name: Upload DuckDB, dbt artifacts and Tableau exports
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -57,5 +59,6 @@ jobs:
             dbt_ecommerce/target/manifest.json
             dbt_ecommerce/target/catalog.json
             dbt_ecommerce/logs/
+            exports/tableau/
           if-no-files-found: warn
           retention-days: 14
