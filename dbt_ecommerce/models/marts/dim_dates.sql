@@ -1,0 +1,2 @@
+with bounds as (select min(order_date) min_date, max(order_date) max_date from {{ ref('stg_orders') }})
+select cast(d as date) as date_key, extract(year from d)::integer as year, extract(quarter from d)::integer as quarter, extract(month from d)::integer as month, strftime(d, '%B') as month_name, extract(day from d)::integer as day, extract(dow from d)::integer as day_of_week, strftime(d, '%A') as day_name, (extract(dow from d) in (0, 6)) as is_weekend from bounds, generate_series(min_date, max_date, interval 1 day) as t(d)
