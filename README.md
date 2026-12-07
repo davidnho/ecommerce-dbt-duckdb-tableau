@@ -22,8 +22,13 @@ pip install -r requirements.txt
 python scripts/generate_data.py
 dbt debug --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
 dbt seed --full-refresh --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+dbt run --select path:models/staging --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
 dbt snapshot --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
-dbt run --full-refresh --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+python scripts/generate_data.py --simulate-customer-changes
+dbt seed --select raw_customers --full-refresh --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+dbt run --select stg_customers --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+dbt snapshot --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
+dbt run --select path:models/marts --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
 dbt test --project-dir dbt_ecommerce --profiles-dir dbt_ecommerce
 ```
 
