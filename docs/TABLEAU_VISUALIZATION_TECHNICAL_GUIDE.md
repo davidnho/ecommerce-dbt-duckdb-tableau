@@ -4,7 +4,7 @@
 **Documentation date:** 9 December 2026  
 **Primary Tableau source:** `exports/tableau/fct_sales.csv`
 
-> **Build status:** Four KPI worksheets are complete and placed on the `E-commerce Sales Overview` dashboard. The Revenue sparkline has been created and inserted, but its dimensions and formatting still need refinement. Profit, Orders and Units sparklines and the supporting charts remain future work.
+> **Build status:** Four KPI worksheets are complete and placed on the `E-commerce Sales Overview` dashboard. Revenue and Profit sparklines have both been created and are visible in the published mobile view. Orders and Units sparklines and the supporting charts remain future work. Mobile layout needs refinement, including investigation of the missing Revenue KPI value.
 
 ## 1. Data pipeline and Tableau source
 
@@ -113,7 +113,26 @@ Create the remaining trend sheets using the same continuous monthly date axis:
 
 Place each trend sheet below its matching KPI, preferably using vertical containers for consistent alignment.
 
-## 5. Issues encountered and fixes
+## 5. Mobile view observations
+
+A mobile screenshot of the published Tableau Public visualization was reviewed after creating the Profit sparkline.
+
+**What is visible in the mobile rendering:**
+- The KPI worksheets are arranged vertically rather than side-by-side, which is expected when the desktop-oriented dashboard is rendered in a narrow viewport.
+- The Revenue KPI title is visible, but its numeric value is not visible in the captured mobile view. This needs investigation; do not assume the underlying Revenue measure is blank because the desktop worksheet previously showed the expected value.
+- Profit, Orders and Units KPI values are visible.
+- Revenue and Profit trend lines are both visible and stacked vertically. The month labels appear very small at phone width.
+
+**Recommended next steps in Tableau Desktop:**
+1. Open **Device Preview** from the dashboard authoring view and inspect the Phone layout.
+2. Create or customize a dedicated **Phone** device layout rather than relying only on automatic scaling. Arrange KPI cards in a compact vertical sequence and keep the two trend charts stacked below their corresponding KPIs.
+3. Inspect the Revenue KPI sheet in the phone layout: check its text mark, fit setting, container height, padding and any device-specific visibility/overrides. Confirm the value is not being clipped or covered.
+4. Give the trend charts enough height for a readable line, but reduce excess vertical whitespace. Consider simplifying or hiding month labels on the phone layout if they remain illegible.
+5. Re-test the published view on a phone after publishing. Compare it with Tableau Desktop's Device Preview.
+
+The screenshot confirms that the Profit sparkline has been created and is rendering in the published mobile view. It does not establish that the phone layout has been fully optimized or that the Revenue KPI issue has been fixed.
+
+## 6. Issues encountered and fixes
 
 | Issue | Cause | Fix | Status |
 |---|---|---|---|
@@ -121,22 +140,27 @@ Place each trend sheet below its matching KPI, preferably using vertical contain
 | Order count could be overstated | One Order ID can appear on multiple order-line rows | Use `COUNTD([Order ID])`, not `COUNT` | Resolved |
 | KPI cards appeared in an unhelpful order | Sheets were dropped in insertion order | Reordered Revenue → Profit → Orders → Units | Resolved |
 | `Distinct Count Of Orders` title wrapped | Worksheet title too long for card width | Renamed worksheet tab to `Orders`; kept in-card label `Total Orders` | Resolved |
-| Revenue sparkline was narrow and tall | Inserted as a floating object with unsuitable dimensions | Resize to a short, wide strip or use tiled vertical containers | In progress |
+| Revenue sparkline was narrow and tall in the earlier desktop build | Inserted as a floating object with unsuitable dimensions | Resize to a short, wide strip or use tiled vertical containers; verify on desktop and phone | In progress |
+| Revenue KPI value is not visible in the captured phone view | Likely a phone-layout sizing, clipping, or device-layout issue; root cause not yet confirmed | Inspect the Phone device layout and Revenue sheet/container sizing in Tableau Desktop | To investigate |
+| Month labels are difficult to read on phone | The dashboard is rendered in a narrow mobile viewport | Customize the Phone layout and simplify or hide month labels if needed | To improve |
 | Sparkline axes/gridlines remained visible in first attempt | Default Tableau formatting was active | Hide both axis headers; Format → Lines → Grid Lines = None and Zero Lines = None | Pending verification |
+| Mobile dashboard differs from desktop layout | The desktop-oriented dashboard is being rendered at phone width | Use Tableau Device Preview and customize a dedicated Phone layout | In progress |
 | Large blank dashboard area below KPIs | Only KPI sheets had been placed | Fill with sparklines and supporting analysis charts | Planned |
 
-## 6. Next implementation steps
+## 7. Next implementation steps
 
-1. Finish Revenue sparkline cleanup and resizing.
-2. Build Profit, Orders and Units sparklines.
-3. Align each sparkline below its matching KPI.
-4. Add a monthly Revenue and Profit chart.
-5. Add Sales by Channel and Top 10 Products charts.
-6. Add date, channel and product/category filters.
-7. Test dashboard interactions and publish to Tableau Public.
-8. Add the published Tableau URL and a dashboard screenshot to the portfolio.
+1. Investigate why the Revenue KPI value is not visible in the phone rendering.
+2. Customize and test the dedicated Phone device layout in Tableau Desktop.
+3. Finish Revenue sparkline cleanup and responsive sizing.
+4. Build Orders and Units sparklines; Revenue and Profit sparklines are now created.
+5. Align each sparkline below its matching KPI on desktop and phone layouts.
+6. Add a monthly Revenue and Profit chart.
+7. Add Sales by Channel and Top 10 Products charts.
+8. Add date, channel and product/category filters.
+9. Test dashboard interactions and publish the refined version to Tableau Public.
+10. Add the published Tableau URL and an updated dashboard screenshot to the portfolio.
 
-## 7. Validation and modeling notes
+## 8. Validation and modeling notes
 
 - Use the same workflow artifact when comparing documented figures. Regenerated synthetic data may produce different totals.
 - `fct_sales` is at completed order-line grain.
