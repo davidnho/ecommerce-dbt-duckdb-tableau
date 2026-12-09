@@ -49,3 +49,7 @@ Push to `master` or `main`, open a PR, or manually run **E-commerce dbt DuckDB P
 A persistent local DuckDB file retains dbt snapshot history across runs. GitHub-hosted runners are ephemeral, so each CI run starts with a fresh database and snapshot history does not accumulate between runs unless state is persisted/restored. This is a reproducible portfolio demonstration, not a persistent production warehouse.
 
 All source records are synthetic. Tableau work is intentionally out of scope for this ETL phase.
+
+## Tableau visualization documentation
+
+A step-by-step technical guide for the Tableau Public Desktop build is available at [docs/TABLEAU_VISUALIZATION_TECHNICAL_GUIDE.md](docs/TABLEAU_VISUALIZATION_TECHNICAL_GUIDE.md). It documents the four KPI worksheets, dashboard assembly, Revenue sparkline work, observed KPI values, troubleshooting and remaining implementation steps.
